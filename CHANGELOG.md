@@ -1,3 +1,10 @@
+## [2.3.2](https://github.com/MorpheApp/morphe-patches-library/compare/v2.3.1...v2.3.2) (2026-12-02)
+
+
+### Bug Fixes
+
+* Update to Patcher 2.8.0 ([fb00ecc](https://github.com/MorpheApp/morphe-patches-library/commit/fb00ecc5ad435bb84aee8c8581019e1d97be8ce9))
+
 ## [2.3.2-dev.1](https://github.com/MorpheApp/morphe-patches-library/compare/v2.3.1...v2.3.2-dev.1) (2026-12-02)
 
 
