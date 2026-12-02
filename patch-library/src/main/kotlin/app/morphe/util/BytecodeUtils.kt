@@ -32,10 +32,8 @@ import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.InstructionFilter
 import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
-import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
-import app.morphe.patcher.extensions.InstructionExtensions.removeInstruction
 import app.morphe.patcher.literal
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.mutableClassDefBy
@@ -52,7 +50,6 @@ import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod.Companion.toMutable
 import app.morphe.patcher.util.registersUsed
 import app.morphe.patcher.util.returnEarly
-import app.morphe.patcher.util.smali.ExternalLabel
 import app.morphe.patcher.util.writeRegister
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
@@ -251,38 +248,6 @@ fun MutableClass.transformMethods(transform: MutableMethod.() -> MutableMethod) 
     val transformedMethods = methods.map { it.transform() }
     methods.clear()
     methods.addAll(transformedMethods)
-}
-
-/**
- * Inserts instructions at a given index, using the existing control flow label at that index.
- * Inserted instructions can have its own control flow labels as well.
- *
- * Effectively this changes the code from:
- * :label
- * (original code)
- *
- * Into:
- * :label
- * (patch code)
- * (original code)
- */
-fun MutableMethod.addInstructionsAtControlFlowLabel(
-    insertIndex: Int,
-    instructions: String,
-    vararg externalLabels: ExternalLabel
-) {
-    // Duplicate original instruction and add to +1 index.
-    addInstruction(insertIndex + 1, getInstruction(insertIndex))
-
-    // Add patch code at same index as duplicated instruction,
-    // so it uses the original instruction control flow label.
-    addInstructionsWithLabels(insertIndex + 1, instructions, *externalLabels)
-
-    // Remove original non duplicated instruction.
-    removeInstruction(insertIndex)
-
-    // Original instruction is now after the inserted patch instructions,
-    // and the original control flow label is on the first instruction of the patch code.
 }
 
 /**
@@ -1206,7 +1171,7 @@ fun addStaticFieldToExtension(
                 ).toMutable()
             )
 
-            addInstructionsWithLabels(
+            addInstructions(
                 0,
                 """
                     sget-object v0, $objectCall
