@@ -1,3 +1,10 @@
+## [2.3.3-dev.1](https://github.com/MorpheApp/morphe-patches-library/compare/v2.3.2...v2.3.3-dev.1) (2026-12-03)
+
+
+### Bug Fixes
+
+* Update patcher and smali dependency ([d4adbb6](https://github.com/MorpheApp/morphe-patches-library/commit/d4adbb6c55dd232dc9e51de2d511d9b88cc55f57))
+
 ## [2.3.2](https://github.com/MorpheApp/morphe-patches-library/compare/v2.3.1...v2.3.2) (2026-12-02)
 
 
