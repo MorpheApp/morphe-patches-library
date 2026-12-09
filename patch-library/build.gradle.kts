@@ -31,12 +31,19 @@ dependencies {
     // Used by JsonGenerator.
     implementation(libs.gson)
 
-    implementation(libs.morphe.patcher)
+    // Provided at runtime by the application that loads the patches, and added to patch projects
+    // by the Morphe patches Gradle plugin, so it is not a dependency of the published library.
+    compileOnly(libs.morphe.patcher)
     implementation(libs.smali)
 
     testImplementation(kotlin("test"))
 
     dexInput(project(":extensions:signature", configuration = "dexOutput"))
+}
+
+// Tests run outside the patcher, so they need the compile only dependencies at runtime.
+configurations.testImplementation {
+    extendsFrom(configurations.compileOnly.get())
 }
 
 tasks.test {
