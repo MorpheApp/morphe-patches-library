@@ -1,3 +1,10 @@
+# [2.4.0](https://github.com/MorpheApp/morphe-patches-library/compare/v2.3.5...v2.4.0) (2026-12-09)
+
+
+### Features
+
+* Publish to Maven Central as io.github.morpheapp ([4d4c0e8](https://github.com/MorpheApp/morphe-patches-library/commit/4d4c0e8980845682a6d0b235010a61cffc169d38))
+
 # [2.4.0-dev.1](https://github.com/MorpheApp/morphe-patches-library/compare/v2.3.5...v2.4.0-dev.1) (2026-12-09)
 
 
