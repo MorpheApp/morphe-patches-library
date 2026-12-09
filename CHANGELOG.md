@@ -1,3 +1,10 @@
+## [2.3.5](https://github.com/MorpheApp/morphe-patches-library/compare/v2.3.4...v2.3.5) (2026-12-09)
+
+
+### Bug Fixes
+
+* Use Morphe Patcher from Maven Central and no longer require a GitHub token ([0df9d68](https://github.com/MorpheApp/morphe-patches-library/commit/0df9d68c675f6960fad66c25718ce1d7ce483d31))
+
 ## [2.3.4](https://github.com/MorpheApp/morphe-patches-library/compare/v2.3.3...v2.3.4) (2026-12-09)
 
 
