@@ -12,6 +12,9 @@ import com.google.gson.JsonObject
 import java.io.File
 import java.net.URLClassLoader
 import java.util.jar.Manifest
+import kotlin.reflect.KClass
+import kotlin.reflect.KType
+import kotlin.reflect.KVariance
 
 fun main() {
     val patchFiles = setOf(
@@ -75,7 +78,7 @@ private fun generatePatchList(version: String, patches: Set<Patch>) {
                     title = option.title,
                     description = option.description,
                     required = option.required,
-                    type = option.type.toString(),
+                    type = option.type.kotlinName(),
                     default = option.default,
                     values = option.values,
                 )
@@ -100,6 +103,24 @@ private fun generatePatchList(version: String, patches: Set<Patch>) {
     jsonObject.add("patches", gson.toJsonTree(patchesMap))
 
     listJson.writeText(gson.toJson(jsonObject))
+}
+
+/**
+ * The type with Kotlin class names, such as kotlin.collections.List<kotlin.String>.
+ * [KType.toString] only gives these names when kotlin-reflect is on the classpath.
+ * Without it, it gives Java names with a "(Kotlin reflection is not available)" suffix.
+ */
+private fun KType.kotlinName(): String {
+    val name = (classifier as? KClass<*>)?.qualifiedName ?: classifier.toString()
+    val arguments = if (arguments.isEmpty()) "" else arguments.joinToString(prefix = "<", postfix = ">") {
+        val argumentName = it.type?.kotlinName() ?: return@joinToString "*"
+        when (it.variance) {
+            KVariance.IN -> "in $argumentName"
+            KVariance.OUT -> "out $argumentName"
+            else -> argumentName
+        }
+    }
+    return name + arguments + if (isMarkedNullable) "?" else ""
 }
 
 /** JSON representation of a patch entry in patches-list.json. */
