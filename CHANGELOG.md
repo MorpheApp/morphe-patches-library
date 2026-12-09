@@ -1,3 +1,10 @@
+## [2.3.4](https://github.com/MorpheApp/morphe-patches-library/compare/v2.3.3...v2.3.4) (2026-12-09)
+
+
+### Bug Fixes
+
+* Write Kotlin type names for patch options in patches-list.json ([a2a24b8](https://github.com/MorpheApp/morphe-patches-library/commit/a2a24b846456c4bc6841e8636648e05ffa31708d))
+
 ## [2.3.3](https://github.com/MorpheApp/morphe-patches-library/compare/v2.3.2...v2.3.3) (2026-12-03)
 
 
