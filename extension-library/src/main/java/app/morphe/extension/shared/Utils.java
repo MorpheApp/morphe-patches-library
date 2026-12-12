@@ -7,6 +7,7 @@ import android.app.DialogFragment;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
+import android.content.ContextWrapper;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
@@ -534,6 +535,22 @@ public class Utils {
     public static void setActivity(Activity appActivity) {
         Logger.printInfo(() -> "Set activity: " + appActivity);
         activityRef = new WeakReference<>(appActivity);
+    }
+
+    /**
+     * Unlike {@link #getActivity()}, this is the activity the context belongs to, even if another one was set since.
+     *
+     * @return The activity the context is or wraps, or null if it has none, such as an application context.
+     */
+    @Nullable
+    public static Activity findActivity(@Nullable Context context) {
+        while (context instanceof ContextWrapper wrapper) {
+            if (context instanceof Activity activity) return activity;
+            Context base = wrapper.getBaseContext();
+            if (base == context) break;
+            context = base;
+        }
+        return null;
     }
 
     public static Context getContext() {
@@ -1140,6 +1157,14 @@ public class Utils {
         return Color.argb(alpha, red, green, blue);
     }
 
+    /**
+     * @param alpha From 0 to 255, which replaces the alpha of the color.
+     */
+    @ColorInt
+    public static int withAlpha(@ColorInt int color, int alpha) {
+        return (color & 0x00FFFFFF) | (alpha << 24);
+    }
+
     public static int clamp(int value, int lower, int upper) {
         return Math.max(lower, Math.min(value, upper));
     }
@@ -1169,7 +1194,7 @@ public class Utils {
     public static <T, V> Map<T, V> createSizeRestrictedMap(int maxSize, boolean keepAccessOrder) {
         return new LinkedHashMap<>(2 * maxSize, 0.5f, keepAccessOrder) {
             @Override
-            protected boolean removeEldestEntry(Entry eldest) {
+            protected boolean removeEldestEntry(Map.Entry<T, V> eldest) {
                 return size() > maxSize;
             }
         };
