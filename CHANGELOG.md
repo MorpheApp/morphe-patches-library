@@ -1,3 +1,10 @@
+# [2.5.0-dev.1](https://github.com/MorpheApp/morphe-patches-library/compare/v2.4.1...v2.5.0-dev.1) (2026-12-12)
+
+
+### Features
+
+* Add utilities to find the activity of a context and to set the alpha of a color ([dcedd13](https://github.com/MorpheApp/morphe-patches-library/commit/dcedd137bdd0fea1b34150a0fccd86ef183ed3b5))
+
 ## [2.4.1](https://github.com/MorpheApp/morphe-patches-library/compare/v2.4.0...v2.4.1) (2026-12-11)
 
 
