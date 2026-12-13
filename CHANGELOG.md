@@ -1,3 +1,10 @@
+# [2.5.0-dev.2](https://github.com/MorpheApp/morphe-patches-library/compare/v2.5.0-dev.1...v2.5.0-dev.2) (2026-12-13)
+
+
+### Features
+
+* **Crash log patch:** Save crash logs for native crashes ([b6915b4](https://github.com/MorpheApp/morphe-patches-library/commit/b6915b47be2982d5e87b1a316b0ef61f8eb25575))
+
 # [2.5.0-dev.1](https://github.com/MorpheApp/morphe-patches-library/compare/v2.4.1...v2.5.0-dev.1) (2026-12-12)
 
 
