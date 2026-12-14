@@ -1,3 +1,10 @@
+# [2.5.0-dev.3](https://github.com/MorpheApp/morphe-patches-library/compare/v2.5.0-dev.2...v2.5.0-dev.3) (2026-12-14)
+
+
+### Bug Fixes
+
+* **Settings:** Replace includeWithImportExport with an ImportExport enum ([c155b99](https://github.com/MorpheApp/morphe-patches-library/commit/c155b99ce257652a6bfdb2b0cc6842dfb6ee13ec))
+
 # [2.5.0-dev.2](https://github.com/MorpheApp/morphe-patches-library/compare/v2.5.0-dev.1...v2.5.0-dev.2) (2026-12-13)
 
 
