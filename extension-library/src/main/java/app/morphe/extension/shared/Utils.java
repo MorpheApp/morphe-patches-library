@@ -715,6 +715,11 @@ public class Utils {
         void onStart(Dialog dialog);
     }
 
+    /**
+     * @deprecated Use {@link Dialog#show()} instead.
+     * See {@link #showDialog(Activity, Dialog, boolean, DialogFragmentOnStartAction)}.
+     */
+    @Deprecated
     public static void showDialog(Activity activity, Dialog dialog) {
         showDialog(activity, dialog, true, null);
     }
@@ -732,7 +737,11 @@ public class Utils {
      * <p>
      * For all other situations it's better to not use this method and
      * call {@link Dialog#show()} on the dialog.
+     *
+     * @deprecated Fails if the activity state is already saved, and crashes the app if the activity
+     * is recreated while the dialog is shown. Use {@link Dialog#show()} instead.
      */
+    @Deprecated
     @SuppressWarnings("deprecation")
     public static void showDialog(Activity activity,
                                   Dialog dialog,
