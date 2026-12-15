@@ -1,3 +1,24 @@
+# [2.5.0-dev.3](https://github.com/MorpheApp/morphe-patches-library/compare/v2.5.0-dev.2...v2.5.0-dev.3) (2026-12-14)
+
+
+### Bug Fixes
+
+* **Settings:** Replace includeWithImportExport with an ImportExport enum ([c155b99](https://github.com/MorpheApp/morphe-patches-library/commit/c155b99ce257652a6bfdb2b0cc6842dfb6ee13ec))
+
+# [2.5.0-dev.2](https://github.com/MorpheApp/morphe-patches-library/compare/v2.5.0-dev.1...v2.5.0-dev.2) (2026-12-13)
+
+
+### Features
+
+* **Crash log patch:** Save crash logs for native crashes ([b6915b4](https://github.com/MorpheApp/morphe-patches-library/commit/b6915b47be2982d5e87b1a316b0ef61f8eb25575))
+
+# [2.5.0-dev.1](https://github.com/MorpheApp/morphe-patches-library/compare/v2.4.1...v2.5.0-dev.1) (2026-12-12)
+
+
+### Features
+
+* Add utilities to find the activity of a context and to set the alpha of a color ([dcedd13](https://github.com/MorpheApp/morphe-patches-library/commit/dcedd137bdd0fea1b34150a0fccd86ef183ed3b5))
+
 ## [2.4.1](https://github.com/MorpheApp/morphe-patches-library/compare/v2.4.0...v2.4.1) (2026-12-11)
 
 

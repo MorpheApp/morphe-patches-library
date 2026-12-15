@@ -26,8 +26,11 @@ public class EnumSetting<T extends Enum<?>> extends Setting<T> {
     public EnumSetting(String key, T defaultValue, boolean rebootApp) {
         super(key, defaultValue, rebootApp);
     }
-    public EnumSetting(String key, T defaultValue, boolean rebootApp, boolean includeWithImportExport) {
-        super(key, defaultValue, rebootApp, includeWithImportExport);
+    public EnumSetting(String key, T defaultValue, boolean rebootApp, ImportExport importExport) {
+        super(key, defaultValue, rebootApp, importExport);
+    }
+    public EnumSetting(String key, T defaultValue, ImportExport importExport, Availability availability) {
+        super(key, defaultValue, importExport, availability);
     }
     public EnumSetting(String key, T defaultValue, String userDialogMessage) {
         super(key, defaultValue, userDialogMessage);
@@ -44,8 +47,8 @@ public class EnumSetting<T extends Enum<?>> extends Setting<T> {
     public EnumSetting(String key, T defaultValue, boolean rebootApp, String userDialogMessage, Availability availability) {
         super(key, defaultValue, rebootApp, userDialogMessage, availability);
     }
-    public EnumSetting(@NonNull String key, @NonNull T defaultValue, boolean rebootApp, boolean includeWithImportExport, @Nullable String userDialogMessage, @Nullable Availability availability) {
-        super(key, defaultValue, rebootApp, includeWithImportExport, userDialogMessage, availability);
+    public EnumSetting(@NonNull String key, @NonNull T defaultValue, boolean rebootApp, ImportExport importExport, @Nullable String userDialogMessage, @Nullable Availability availability) {
+        super(key, defaultValue, rebootApp, importExport, userDialogMessage, availability);
     }
 
     @Override
