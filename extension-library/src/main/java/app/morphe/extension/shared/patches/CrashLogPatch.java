@@ -94,7 +94,7 @@ public final class CrashLogPatch {
      * Must match the package names added to the manifest queries by the crash log patch.
      */
     private static final String MANAGER_PACKAGE_NAME = "app.morphe.manager";
-    private static final String MICROG_PACKAGE_NAME = "app.revanced.android.gms";
+    private static final String MICROG_PACKAGE_NAME = "app.morphe.android.gms";
 
     /**
      * How long to keep the crashed process alive so the toast can be seen.
