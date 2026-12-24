@@ -1,3 +1,10 @@
+# [2.5.0-dev.4](https://github.com/MorpheApp/morphe-patches-library/compare/v2.5.0-dev.3...v2.5.0-dev.4) (2026-12-24)
+
+
+### Bug Fixes
+
+* **Crash log patch:** Use package name `app.morphe.android.gms` of Morphe MicroG 8.0 ([7bc0c8b](https://github.com/MorpheApp/morphe-patches-library/commit/7bc0c8b5235503501fa9d33b6e149c324cf611c8))
+
 # [2.5.0-dev.3](https://github.com/MorpheApp/morphe-patches-library/compare/v2.5.0-dev.2...v2.5.0-dev.3) (2026-12-14)
 
 
