@@ -6,6 +6,8 @@ import androidx.annotation.Nullable;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.util.Collections;
+import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 
@@ -114,12 +116,20 @@ public class EnumSetting<T extends Enum<?>> extends Setting<T> {
     public final Availability availability(T... types) {
         Objects.requireNonNull(types);
 
-        return () -> {
-            T currentEnumType = get();
-            for (T enumType : types) {
-                if (currentEnumType == enumType) return true;
+        return new Availability() {
+            @Override
+            public boolean isAvailable() {
+                T currentEnumType = get();
+                for (T enumType : types) {
+                    if (currentEnumType == enumType) return true;
+                }
+                return false;
             }
-            return false;
+
+            @Override
+            public List<Setting<?>> getParentSettings() {
+                return Collections.singletonList(EnumSetting.this);
+            }
         };
     }
 }

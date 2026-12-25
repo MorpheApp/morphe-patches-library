@@ -24,9 +24,11 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.ResourceType;
@@ -149,11 +151,23 @@ public abstract class Setting<T> {
      * Availability based on all provided availabilities being satisfied.
      */
     public static Availability parentsAll(Availability... availabilities) {
-        return () -> {
-            for (Availability availability : availabilities) {
-                if (!availability.isAvailable()) return false;
+        return new Availability() {
+            @Override
+            public boolean isAvailable() {
+                for (Availability availability : availabilities) {
+                    if (!availability.isAvailable()) return false;
+                }
+                return true;
             }
-            return true;
+
+            @Override
+            public List<Setting<?>> getParentSettings() {
+                Set<Setting<?>> parents = new LinkedHashSet<>();
+                for (Availability availability : availabilities) {
+                    parents.addAll(availability.getParentSettings());
+                }
+                return List.copyOf(parents);
+            }
         };
     }
 
