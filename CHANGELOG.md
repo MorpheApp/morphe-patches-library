@@ -1,3 +1,10 @@
+# [2.5.0-dev.6](https://github.com/MorpheApp/morphe-patches-library/compare/v2.5.0-dev.5...v2.5.0-dev.6) (2026-12-25)
+
+
+### Features
+
+* **Settings:** Add parentsAny for availabilities and parentNot for any setting ([26bbed7](https://github.com/MorpheApp/morphe-patches-library/commit/26bbed745e038f92c608bc23cb216d78cd745408))
+
 # [2.5.0-dev.5](https://github.com/MorpheApp/morphe-patches-library/compare/v2.5.0-dev.4...v2.5.0-dev.5) (2026-12-25)
 
 
