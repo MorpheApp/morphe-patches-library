@@ -1,3 +1,10 @@
+# [2.5.0-dev.5](https://github.com/MorpheApp/morphe-patches-library/compare/v2.5.0-dev.4...v2.5.0-dev.5) (2026-12-25)
+
+
+### Bug Fixes
+
+* **Settings:** Report the parent settings of combined and enum availabilities ([ffaaece](https://github.com/MorpheApp/morphe-patches-library/commit/ffaaece421025ef995374f397823dd492a32f8f2))
+
 # [2.5.0-dev.4](https://github.com/MorpheApp/morphe-patches-library/compare/v2.5.0-dev.3...v2.5.0-dev.4) (2026-12-24)
 
 
