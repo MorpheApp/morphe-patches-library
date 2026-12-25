@@ -17,8 +17,11 @@ public class StringSetting extends Setting<String> {
     public StringSetting(String key, String defaultValue, boolean rebootApp) {
         super(key, defaultValue, rebootApp);
     }
-    public StringSetting(String key, String defaultValue, boolean rebootApp, boolean includeWithImportExport) {
-        super(key, defaultValue, rebootApp, includeWithImportExport);
+    public StringSetting(String key, String defaultValue, boolean rebootApp, ImportExport importExport) {
+        super(key, defaultValue, rebootApp, importExport);
+    }
+    public StringSetting(String key, String defaultValue, ImportExport importExport, Availability availability) {
+        super(key, defaultValue, importExport, availability);
     }
     public StringSetting(String key, String defaultValue, String userDialogMessage) {
         super(key, defaultValue, userDialogMessage);
@@ -35,8 +38,8 @@ public class StringSetting extends Setting<String> {
     public StringSetting(String key, String defaultValue, boolean rebootApp, String userDialogMessage, Availability availability) {
         super(key, defaultValue, rebootApp, userDialogMessage, availability);
     }
-    public StringSetting(@NonNull String key, @NonNull String defaultValue, boolean rebootApp, boolean includeWithImportExport, @Nullable String userDialogMessage, @Nullable Availability availability) {
-        super(key, defaultValue, rebootApp, includeWithImportExport, userDialogMessage, availability);
+    public StringSetting(@NonNull String key, @NonNull String defaultValue, boolean rebootApp, ImportExport importExport, @Nullable String userDialogMessage, @Nullable Availability availability) {
+        super(key, defaultValue, rebootApp, importExport, userDialogMessage, availability);
     }
 
     @Override

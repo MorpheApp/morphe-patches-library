@@ -38,7 +38,8 @@ val gmsCorePackageQueriesPatch = patch {
             val queries = manifest.elements("queries").firstOrNull() ?: manifest.root.appendChild("queries")
 
             listOf(
-                "app.revanced.android.gms",
+                "app.morphe.android.gms",
+                "app.revanced.android.gms", // MicroG 7 and older.
                 "com.mgoogle.android.gms",
                 "org.microg.gms"
             ).forEach { packageName ->

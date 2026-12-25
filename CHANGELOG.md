@@ -1,3 +1,45 @@
+# [2.5.0-dev.6](https://github.com/MorpheApp/morphe-patches-library/compare/v2.5.0-dev.5...v2.5.0-dev.6) (2026-12-25)
+
+
+### Features
+
+* **Settings:** Add parentsAny for availabilities and parentNot for any setting ([26bbed7](https://github.com/MorpheApp/morphe-patches-library/commit/26bbed745e038f92c608bc23cb216d78cd745408))
+
+# [2.5.0-dev.5](https://github.com/MorpheApp/morphe-patches-library/compare/v2.5.0-dev.4...v2.5.0-dev.5) (2026-12-25)
+
+
+### Bug Fixes
+
+* **Settings:** Report the parent settings of combined and enum availabilities ([ffaaece](https://github.com/MorpheApp/morphe-patches-library/commit/ffaaece421025ef995374f397823dd492a32f8f2))
+
+# [2.5.0-dev.4](https://github.com/MorpheApp/morphe-patches-library/compare/v2.5.0-dev.3...v2.5.0-dev.4) (2026-12-24)
+
+
+### Bug Fixes
+
+* **Crash log patch:** Use package name `app.morphe.android.gms` of Morphe MicroG 8.0 ([7bc0c8b](https://github.com/MorpheApp/morphe-patches-library/commit/7bc0c8b5235503501fa9d33b6e149c324cf611c8))
+
+# [2.5.0-dev.3](https://github.com/MorpheApp/morphe-patches-library/compare/v2.5.0-dev.2...v2.5.0-dev.3) (2026-12-14)
+
+
+### Bug Fixes
+
+* **Settings:** Replace includeWithImportExport with an ImportExport enum ([c155b99](https://github.com/MorpheApp/morphe-patches-library/commit/c155b99ce257652a6bfdb2b0cc6842dfb6ee13ec))
+
+# [2.5.0-dev.2](https://github.com/MorpheApp/morphe-patches-library/compare/v2.5.0-dev.1...v2.5.0-dev.2) (2026-12-13)
+
+
+### Features
+
+* **Crash log patch:** Save crash logs for native crashes ([b6915b4](https://github.com/MorpheApp/morphe-patches-library/commit/b6915b47be2982d5e87b1a316b0ef61f8eb25575))
+
+# [2.5.0-dev.1](https://github.com/MorpheApp/morphe-patches-library/compare/v2.4.1...v2.5.0-dev.1) (2026-12-12)
+
+
+### Features
+
+* Add utilities to find the activity of a context and to set the alpha of a color ([dcedd13](https://github.com/MorpheApp/morphe-patches-library/commit/dcedd137bdd0fea1b34150a0fccd86ef183ed3b5))
+
 ## [2.4.1](https://github.com/MorpheApp/morphe-patches-library/compare/v2.4.0...v2.4.1) (2026-12-11)
 
 

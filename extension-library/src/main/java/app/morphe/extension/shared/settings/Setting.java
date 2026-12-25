@@ -24,9 +24,11 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.ResourceType;
@@ -89,13 +91,13 @@ public abstract class Setting<T> {
     }
 
     /**
-     * Availability based on an enum parent setting not being set to a value.
+     * Availability based on a parent setting not being set to a value.
      */
-    public static <T extends Enum<?>> Availability parentNot(EnumSetting<T> parent, T value) {
+    public static <T> Availability parentNot(Setting<T> parent, T value) {
         return new Availability() {
             @Override
             public boolean isAvailable() {
-                return parent.get() != value;
+                return !parent.get().equals(value);
             }
 
             @Override
@@ -149,12 +151,48 @@ public abstract class Setting<T> {
      * Availability based on all provided availabilities being satisfied.
      */
     public static Availability parentsAll(Availability... availabilities) {
-        return () -> {
-            for (Availability availability : availabilities) {
-                if (!availability.isAvailable()) return false;
+        return new Availability() {
+            @Override
+            public boolean isAvailable() {
+                for (Availability availability : availabilities) {
+                    if (!availability.isAvailable()) return false;
+                }
+                return true;
             }
-            return true;
+
+            @Override
+            public List<Setting<?>> getParentSettings() {
+                return getParentSettingsOf(availabilities);
+            }
         };
+    }
+
+    /**
+     * Availability based on any provided availability being satisfied.
+     */
+    public static Availability parentsAny(Availability... availabilities) {
+        return new Availability() {
+            @Override
+            public boolean isAvailable() {
+                for (Availability availability : availabilities) {
+                    if (availability.isAvailable()) return true;
+                }
+                return false;
+            }
+
+            @Override
+            public List<Setting<?>> getParentSettings() {
+                return getParentSettingsOf(availabilities);
+            }
+        };
+    }
+
+    private static List<Setting<?>> getParentSettingsOf(Availability... availabilities) {
+        Set<Setting<?>> parents = new LinkedHashSet<>();
+        for (Availability availability : availabilities) {
+            parents.addAll(availability.getParentSettings());
+        }
+        return List.copyOf(parents);
     }
 
     /**
@@ -179,6 +217,33 @@ public abstract class Setting<T> {
      */
     public static void addImportExportCallback(ImportExportCallback callback) {
         importExportCallbacks.add(Objects.requireNonNull(callback));
+    }
+
+    /**
+     * If a setting is included when importing/exporting settings.
+     */
+    public enum ImportExport {
+        INCLUDE,
+        EXCLUDE,
+        /**
+         * Included, and the setting holds private data such as an API key, a cookie or an account token.
+         * If the setting is exported, the user is warned to never share the export.
+         */
+        INCLUDE_SENSITIVE
+    }
+
+    /**
+     * @return If {@link #exportToJson(Activity)} includes a setting with {@link ImportExport#INCLUDE_SENSITIVE}.
+     */
+    public static boolean exportIncludesSensitiveSettings() {
+        synchronized (SETTINGS) {
+            for (Setting<?> setting : SETTINGS) {
+                if (setting.importExport == ImportExport.INCLUDE_SENSITIVE && !setting.isSetToDefault()) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     /**
@@ -234,9 +299,9 @@ public abstract class Setting<T> {
     public final boolean rebootApp;
 
     /**
-     * If this setting should be included when importing/exporting settings.
+     * If this setting is included when importing/exporting settings.
      */
-    public final boolean includeWithImportExport;
+    public final ImportExport importExport;
 
     /**
      * If this setting is available to edit and use.
@@ -259,28 +324,31 @@ public abstract class Setting<T> {
     protected volatile T value;
 
     public Setting(String key, T defaultValue) {
-        this(key, defaultValue, false, true, null, null);
+        this(key, defaultValue, false, ImportExport.INCLUDE, null, null);
     }
     public Setting(String key, T defaultValue, boolean rebootApp) {
-        this(key, defaultValue, rebootApp, true, null, null);
+        this(key, defaultValue, rebootApp, ImportExport.INCLUDE, null, null);
     }
-    public Setting(String key, T defaultValue, boolean rebootApp, boolean includeWithImportExport) {
-        this(key, defaultValue, rebootApp, includeWithImportExport, null, null);
+    public Setting(String key, T defaultValue, boolean rebootApp, ImportExport importExport) {
+        this(key, defaultValue, rebootApp, importExport, null, null);
+    }
+    public Setting(String key, T defaultValue, ImportExport importExport, Availability availability) {
+        this(key, defaultValue, false, importExport, null, availability);
     }
     public Setting(String key, T defaultValue, String userDialogMessage) {
-        this(key, defaultValue, false, true, userDialogMessage, null);
+        this(key, defaultValue, false, ImportExport.INCLUDE, userDialogMessage, null);
     }
     public Setting(String key, T defaultValue, Availability availability) {
-        this(key, defaultValue, false, true, null, availability);
+        this(key, defaultValue, false, ImportExport.INCLUDE, null, availability);
     }
     public Setting(String key, T defaultValue, boolean rebootApp, String userDialogMessage) {
-        this(key, defaultValue, rebootApp, true, userDialogMessage, null);
+        this(key, defaultValue, rebootApp, ImportExport.INCLUDE, userDialogMessage, null);
     }
     public Setting(String key, T defaultValue, boolean rebootApp, Availability availability) {
-        this(key, defaultValue, rebootApp, true, null, availability);
+        this(key, defaultValue, rebootApp, ImportExport.INCLUDE, null, availability);
     }
     public Setting(String key, T defaultValue, boolean rebootApp, String userDialogMessage, Availability availability) {
-        this(key, defaultValue, rebootApp, true, userDialogMessage, availability);
+        this(key, defaultValue, rebootApp, ImportExport.INCLUDE, userDialogMessage, availability);
     }
 
     /**
@@ -289,21 +357,21 @@ public abstract class Setting<T> {
      * @param key                     The key used to store the value in the shared preferences.
      * @param defaultValue            The default value of the setting.
      * @param rebootApp               If the app should be rebooted, if this setting is changed.
-     * @param includeWithImportExport If this setting should be shown in the import/export dialog.
+     * @param importExport            If this setting is included when importing/exporting settings.
      * @param userDialogMessage       Confirmation message to display, if the user tries to change the setting from the default value.
      * @param availability            Condition that must be true, for this setting to be available to configure.
      */
     public Setting(String key,
                    T defaultValue,
                    boolean rebootApp,
-                   boolean includeWithImportExport,
+                   ImportExport importExport,
                    @Nullable String userDialogMessage,
                    @Nullable Availability availability
     ) {
         this.key = Objects.requireNonNull(key);
         this.value = this.defaultValue = Objects.requireNonNull(defaultValue);
         this.rebootApp = rebootApp;
-        this.includeWithImportExport = includeWithImportExport;
+        this.importExport = Objects.requireNonNull(importExport);
         this.userDialogMessage = (userDialogMessage == null) ? null : new StringRef(userDialogMessage);
         this.availability = availability;
 
@@ -533,13 +601,13 @@ public abstract class Setting<T> {
             JSONObject json = new JSONObject();
             for (Setting<?> setting : allLoadedSettingsSorted()) {
                 String importExportKey = setting.getImportExportKey();
-                if (setting.includeWithImportExport && json.has(importExportKey)) {
+                if (setting.importExport != ImportExport.EXCLUDE && json.has(importExportKey)) {
                     throw new IllegalArgumentException("duplicate key found: " + importExportKey);
                 }
 
                 final boolean exportDefaultValues = false; // Enable to see what all settings look like in the UI.
                 //noinspection ConstantValue
-                if (setting.includeWithImportExport && (!setting.isSetToDefault() || exportDefaultValues)) {
+                if (setting.importExport != ImportExport.EXCLUDE && (!setting.isSetToDefault() || exportDefaultValues)) {
                     setting.writeToJSON(json, importExportKey);
                 }
             }
@@ -598,7 +666,7 @@ public abstract class Setting<T> {
                         setting.save(value);
                     }
                     numberOfSettingsImported++;
-                } else if (setting.includeWithImportExport && !setting.isSetToDefault()) {
+                } else if (setting.importExport != ImportExport.EXCLUDE && !setting.isSetToDefault()) {
                     Logger.printDebug(() -> "Resetting to default: " + setting);
                     rebootSettingChanged |= setting.rebootApp;
                     setting.resetToDefault();
