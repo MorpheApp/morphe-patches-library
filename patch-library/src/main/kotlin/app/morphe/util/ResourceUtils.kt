@@ -100,26 +100,22 @@ fun copyResources(
     sourceResourceDirectory: String,
     vararg resources: ResourceGroup,
 ) {
-    val targetResourceDirectory = resourceFile("res", false)
+    val targetResourceDirectory = resourceFile("res", false).toPath()
 
-    for (resourceGroup in resources) {
-        resourceGroup.resources.forEach { resource ->
-            // Create the target directory if it doesn't exist.
-            Files.createDirectories(
-                targetResourceDirectory.resolve(resourceGroup.resourceDirectoryName).toPath()
-            )
+    val resourceFiles = resources.flatMap { resourceGroup ->
+        Files.createDirectories(targetResourceDirectory.resolve(resourceGroup.resourceDirectoryName))
+        resourceGroup.resources.map { resource -> "${resourceGroup.resourceDirectoryName}/$resource" }
+    }
 
-            val resourceFile = "${resourceGroup.resourceDirectoryName}/$resource"
-            val stream = inputStreamFromBundledResource(sourceResourceDirectory, resourceFile)
-                ?: throw IllegalArgumentException(
-                    "Could not find resource: $resourceFile " +
-                            "in directory: $sourceResourceDirectory"
-                )
-            Files.copy(
-                stream,
-                targetResourceDirectory.resolve(resourceFile).toPath(),
-                StandardCopyOption.REPLACE_EXISTING,
+    // Opening a file of the patches and a file to write takes longer than copying most of the files.
+    resourceFiles.distinct().parallelStream().forEach { resourceFile ->
+        val stream = inputStreamFromBundledResource(sourceResourceDirectory, resourceFile)
+            ?: throw IllegalArgumentException(
+                "Could not find resource: $resourceFile " +
+                        "in directory: $sourceResourceDirectory"
             )
+        stream.use {
+            Files.copy(it, targetResourceDirectory.resolve(resourceFile), StandardCopyOption.REPLACE_EXISTING)
         }
     }
 }
