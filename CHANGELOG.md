@@ -1,3 +1,10 @@
+# [2.5.0-dev.7](https://github.com/MorpheApp/morphe-patches-library/compare/v2.5.0-dev.6...v2.5.0-dev.7) (2026-12-31)
+
+
+### Performance Improvements
+
+* Copy the resource files of a patch on all cores ([dee5de3](https://github.com/MorpheApp/morphe-patches-library/commit/dee5de3f639188610c3adbe2441c6e5f13ef7cd1))
+
 # [2.5.0-dev.6](https://github.com/MorpheApp/morphe-patches-library/compare/v2.5.0-dev.5...v2.5.0-dev.6) (2026-12-25)
 
 
