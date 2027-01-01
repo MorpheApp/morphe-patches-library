@@ -165,4 +165,43 @@ class InsertLiteralOverrideTest {
 
         assertEquals(listOf(3), method.overrideIndices())
     }
+
+    @Test
+    fun `overrides a read with a range call`() {
+        val method = method(
+            20,
+            """
+                const-wide/32 v16, 0x2b4c1d7
+                invoke-static/range { v16 .. v17 }, LTest;->flag(J)Z
+                move-result v0
+                return-void
+            """
+        )
+
+        method.insertLiteralOverride(0, extensionMethod)
+
+        assertEquals(listOf(3), method.overrideIndices())
+    }
+
+    @Test
+    fun `overrides a read before the literal in a loop`() {
+        val method = method(
+            6,
+            """
+                const-wide/16 v2, 0x1
+                :loop
+                invoke-static { v2, v3 }, LTest;->flag(J)Z
+                move-result v0
+                if-eqz v0, :end
+                const-wide/32 v2, 0x2b4c1d7
+                goto :loop
+                :end
+                return-void
+            """
+        )
+
+        method.insertLiteralOverride(4, extensionMethod)
+
+        assertEquals(listOf(3), method.overrideIndices())
+    }
 }
