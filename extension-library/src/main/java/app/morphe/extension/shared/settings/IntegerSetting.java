@@ -17,8 +17,11 @@ public class IntegerSetting extends Setting<Integer> {
     public IntegerSetting(String key, Integer defaultValue, boolean rebootApp) {
         super(key, defaultValue, rebootApp);
     }
-    public IntegerSetting(String key, Integer defaultValue, boolean rebootApp, boolean includeWithImportExport) {
-        super(key, defaultValue, rebootApp, includeWithImportExport);
+    public IntegerSetting(String key, Integer defaultValue, boolean rebootApp, ImportExport importExport) {
+        super(key, defaultValue, rebootApp, importExport);
+    }
+    public IntegerSetting(String key, Integer defaultValue, ImportExport importExport, Availability availability) {
+        super(key, defaultValue, importExport, availability);
     }
     public IntegerSetting(String key, Integer defaultValue, String userDialogMessage) {
         super(key, defaultValue, userDialogMessage);
@@ -35,8 +38,8 @@ public class IntegerSetting extends Setting<Integer> {
     public IntegerSetting(String key, Integer defaultValue, boolean rebootApp, String userDialogMessage, Availability availability) {
         super(key, defaultValue, rebootApp, userDialogMessage, availability);
     }
-    public IntegerSetting(@NonNull String key, @NonNull Integer defaultValue, boolean rebootApp, boolean includeWithImportExport, @Nullable String userDialogMessage, @Nullable Availability availability) {
-        super(key, defaultValue, rebootApp, includeWithImportExport, userDialogMessage, availability);
+    public IntegerSetting(@NonNull String key, @NonNull Integer defaultValue, boolean rebootApp, ImportExport importExport, @Nullable String userDialogMessage, @Nullable Availability availability) {
+        super(key, defaultValue, rebootApp, importExport, userDialogMessage, availability);
     }
 
     @Override

@@ -17,8 +17,11 @@ public class FloatSetting extends Setting<Float> {
     public FloatSetting(String key, Float defaultValue, boolean rebootApp) {
         super(key, defaultValue, rebootApp);
     }
-    public FloatSetting(String key, Float defaultValue, boolean rebootApp, boolean includeWithImportExport) {
-        super(key, defaultValue, rebootApp, includeWithImportExport);
+    public FloatSetting(String key, Float defaultValue, boolean rebootApp, ImportExport importExport) {
+        super(key, defaultValue, rebootApp, importExport);
+    }
+    public FloatSetting(String key, Float defaultValue, ImportExport importExport, Availability availability) {
+        super(key, defaultValue, importExport, availability);
     }
     public FloatSetting(String key, Float defaultValue, String userDialogMessage) {
         super(key, defaultValue, userDialogMessage);
@@ -35,8 +38,8 @@ public class FloatSetting extends Setting<Float> {
     public FloatSetting(String key, Float defaultValue, boolean rebootApp, String userDialogMessage, Availability availability) {
         super(key, defaultValue, rebootApp, userDialogMessage, availability);
     }
-    public FloatSetting(@NonNull String key, @NonNull Float defaultValue, boolean rebootApp, boolean includeWithImportExport, @Nullable String userDialogMessage, @Nullable Availability availability) {
-        super(key, defaultValue, rebootApp, includeWithImportExport, userDialogMessage, availability);
+    public FloatSetting(@NonNull String key, @NonNull Float defaultValue, boolean rebootApp, ImportExport importExport, @Nullable String userDialogMessage, @Nullable Availability availability) {
+        super(key, defaultValue, rebootApp, importExport, userDialogMessage, availability);
     }
 
     @Override

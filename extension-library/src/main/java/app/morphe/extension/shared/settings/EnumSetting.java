@@ -6,6 +6,8 @@ import androidx.annotation.Nullable;
 import org.json.JSONException;
 import org.json.JSONObject;
 
+import java.util.Collections;
+import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 
@@ -26,8 +28,11 @@ public class EnumSetting<T extends Enum<?>> extends Setting<T> {
     public EnumSetting(String key, T defaultValue, boolean rebootApp) {
         super(key, defaultValue, rebootApp);
     }
-    public EnumSetting(String key, T defaultValue, boolean rebootApp, boolean includeWithImportExport) {
-        super(key, defaultValue, rebootApp, includeWithImportExport);
+    public EnumSetting(String key, T defaultValue, boolean rebootApp, ImportExport importExport) {
+        super(key, defaultValue, rebootApp, importExport);
+    }
+    public EnumSetting(String key, T defaultValue, ImportExport importExport, Availability availability) {
+        super(key, defaultValue, importExport, availability);
     }
     public EnumSetting(String key, T defaultValue, String userDialogMessage) {
         super(key, defaultValue, userDialogMessage);
@@ -44,8 +49,8 @@ public class EnumSetting<T extends Enum<?>> extends Setting<T> {
     public EnumSetting(String key, T defaultValue, boolean rebootApp, String userDialogMessage, Availability availability) {
         super(key, defaultValue, rebootApp, userDialogMessage, availability);
     }
-    public EnumSetting(@NonNull String key, @NonNull T defaultValue, boolean rebootApp, boolean includeWithImportExport, @Nullable String userDialogMessage, @Nullable Availability availability) {
-        super(key, defaultValue, rebootApp, includeWithImportExport, userDialogMessage, availability);
+    public EnumSetting(@NonNull String key, @NonNull T defaultValue, boolean rebootApp, ImportExport importExport, @Nullable String userDialogMessage, @Nullable Availability availability) {
+        super(key, defaultValue, rebootApp, importExport, userDialogMessage, availability);
     }
 
     @Override
@@ -111,12 +116,20 @@ public class EnumSetting<T extends Enum<?>> extends Setting<T> {
     public final Availability availability(T... types) {
         Objects.requireNonNull(types);
 
-        return () -> {
-            T currentEnumType = get();
-            for (T enumType : types) {
-                if (currentEnumType == enumType) return true;
+        return new Availability() {
+            @Override
+            public boolean isAvailable() {
+                T currentEnumType = get();
+                for (T enumType : types) {
+                    if (currentEnumType == enumType) return true;
+                }
+                return false;
             }
-            return false;
+
+            @Override
+            public List<Setting<?>> getParentSettings() {
+                return Collections.singletonList(EnumSetting.this);
+            }
         };
     }
 }

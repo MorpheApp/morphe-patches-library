@@ -1,5 +1,6 @@
 package app.morphe.extension.shared.settings;
 
+import static app.morphe.extension.shared.settings.Setting.ImportExport.EXCLUDE;
 import static java.lang.Boolean.FALSE;
 import static java.lang.Boolean.TRUE;
 import static app.morphe.extension.shared.settings.Setting.parentNot;
@@ -23,7 +24,7 @@ public class BaseSettings {
     public static final EnumSetting<AppLanguage> MORPHE_LANGUAGE = new EnumSetting<>("morphe_language", AppLanguage.DEFAULT, true, "morphe_language_user_dialog_message");
 
     /** The first time the app was launched with no previous app data (either a clean install, or after wiping app data). */
-    public static final LongSetting FIRST_TIME_APP_LAUNCHED = new LongSetting("morphe_last_time_app_was_launched", -1L, false, false);
+    public static final LongSetting FIRST_TIME_APP_LAUNCHED = new LongSetting("morphe_last_time_app_was_launched", -1L, false, EXCLUDE);
 
     static {
         final long now = System.currentTimeMillis();

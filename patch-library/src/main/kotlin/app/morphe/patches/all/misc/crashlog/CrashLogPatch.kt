@@ -63,11 +63,17 @@ private val crashLogResourcePatch = patch {
  * Android 9 and lower saves to the public Documents folder only if the app has been granted
  * WRITE_EXTERNAL_STORAGE, otherwise the app specific external files folder is used.
  *
- * Patch uses two hard coded English strings that can optionally be localized if the calling
+ * Native crashes cannot be caught while the app is running. On Android 11+ they are found
+ * on the next app launch using the process exit reasons kept by the system, and a crash log
+ * is saved then. Android 12+ includes the native backtrace in the log.
+ *
+ * Patch uses hard coded English strings that can optionally be localized if the calling
  * code adds English and localized strings.xml entries:
  *
  * <string name="morphe_crash_log_saved_documents">Crash log saved to user documents: %s</string>
  * <string name="morphe_crash_log_saved">Crash log saved: %s</string>
+ * <string name="morphe_crash_log_native_saved_documents">Native crash log saved to user documents: %s</string>
+ * <string name="morphe_crash_log_native_saved">Native crash log saved: %s</string>
  *
  * @param mainActivityFingerprint Main activity onCreate method, where the crash handler is installed.
  */
