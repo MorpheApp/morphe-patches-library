@@ -1,3 +1,10 @@
+# [2.5.0-dev.8](https://github.com/MorpheApp/morphe-patches-library/compare/v2.5.0-dev.7...v2.5.0-dev.8) (2027-01-02)
+
+
+### Bug Fixes
+
+* **deps:** Bump io.github.morpheapp:morphe-patcher from 2.9.0 to 2.9.2 ([#99](https://github.com/MorpheApp/morphe-patches-library/issues/99)) ([3929ce0](https://github.com/MorpheApp/morphe-patches-library/commit/3929ce0d34e094bbe2eece3eeb077a20f1dd3845))
+
 # [2.5.0-dev.7](https://github.com/MorpheApp/morphe-patches-library/compare/v2.5.0-dev.6...v2.5.0-dev.7) (2026-12-31)
 
 
