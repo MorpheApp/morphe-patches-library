@@ -1,3 +1,10 @@
+## [2.5.1](https://github.com/MorpheApp/morphe-patches-library/compare/v2.5.0...v2.5.1) (2027-01-02)
+
+
+### Bug Fixes
+
+* Follow registers to find toString() fields and overridden literals ([ca51275](https://github.com/MorpheApp/morphe-patches-library/commit/ca512753ebff2f7f87ba1f33e4bf7be2d04d15ca))
+
 # [2.5.0](https://github.com/MorpheApp/morphe-patches-library/compare/v2.4.1...v2.5.0) (2027-01-02)
 
 
