@@ -36,7 +36,6 @@ dependencies {
     // Provided at runtime by the application that loads the patches, and added to patch projects
     // by the Morphe patches Gradle plugin, so it is not a dependency of the published library.
     compileOnly(libs.morphe.patcher)
-    implementation(libs.smali)
 
     testImplementation(kotlin("test"))
 

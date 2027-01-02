@@ -34,12 +34,18 @@ import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
+import app.morphe.patcher.fieldAccess
 import app.morphe.patcher.literal
+import app.morphe.patcher.methodCall
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.mutableClassDefByOrNull
 import app.morphe.patcher.resource.ResourceType
 import app.morphe.patcher.resource.resourceId
+import app.morphe.patcher.util.findAllRegisterUsesOrNull
+import app.morphe.patcher.util.findRegisterSource
+import app.morphe.patcher.util.findRegisterSourceOrNull
+import app.morphe.patcher.util.findRegisterUse
 import app.morphe.patcher.util.getReference
 import app.morphe.patcher.util.numberOfParameterRegistersLogical
 import app.morphe.patcher.util.p0Register
@@ -50,55 +56,28 @@ import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod.Companion.toMutable
 import app.morphe.patcher.util.registersUsed
 import app.morphe.patcher.util.returnEarly
-import app.morphe.patcher.util.writeRegister
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
-import com.android.tools.smali.dexlib2.Opcode.GOTO
-import com.android.tools.smali.dexlib2.Opcode.GOTO_16
-import com.android.tools.smali.dexlib2.Opcode.GOTO_32
-import com.android.tools.smali.dexlib2.Opcode.IF_EQ
-import com.android.tools.smali.dexlib2.Opcode.IF_EQZ
-import com.android.tools.smali.dexlib2.Opcode.IF_GE
-import com.android.tools.smali.dexlib2.Opcode.IF_GEZ
-import com.android.tools.smali.dexlib2.Opcode.IF_GT
-import com.android.tools.smali.dexlib2.Opcode.IF_GTZ
-import com.android.tools.smali.dexlib2.Opcode.IF_LE
-import com.android.tools.smali.dexlib2.Opcode.IF_LEZ
-import com.android.tools.smali.dexlib2.Opcode.IF_LT
-import com.android.tools.smali.dexlib2.Opcode.IF_LTZ
-import com.android.tools.smali.dexlib2.Opcode.IF_NE
-import com.android.tools.smali.dexlib2.Opcode.IF_NEZ
 import com.android.tools.smali.dexlib2.Opcode.MOVE_RESULT
 import com.android.tools.smali.dexlib2.Opcode.MOVE_RESULT_OBJECT
 import com.android.tools.smali.dexlib2.Opcode.MOVE_RESULT_WIDE
-import com.android.tools.smali.dexlib2.Opcode.PACKED_SWITCH
-import com.android.tools.smali.dexlib2.Opcode.RETURN
-import com.android.tools.smali.dexlib2.Opcode.RETURN_OBJECT
-import com.android.tools.smali.dexlib2.Opcode.RETURN_VOID
-import com.android.tools.smali.dexlib2.Opcode.RETURN_VOID_NO_BARRIER
-import com.android.tools.smali.dexlib2.Opcode.RETURN_WIDE
-import com.android.tools.smali.dexlib2.Opcode.SPARSE_SWITCH
-import com.android.tools.smali.dexlib2.Opcode.THROW
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.MethodParameter
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
-import com.android.tools.smali.dexlib2.iface.instruction.OffsetInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
-import com.android.tools.smali.dexlib2.iface.instruction.SwitchPayload
-import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.WideLiteralInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
-import com.android.tools.smali.dexlib2.iface.reference.Reference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
 import com.android.tools.smali.dexlib2.immutable.ImmutableField
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethodImplementation
 import com.android.tools.smali.dexlib2.util.MethodUtil
-import java.util.EnumSet
+
+private const val STRING_BUILDER_CLASS = "Ljava/lang/StringBuilder;"
 
 /**
  * Find the instruction index used for a toString() StringBuilder write of a given String name.
@@ -113,91 +92,35 @@ private fun Method.findInstructionIndexFromToString(fieldName: String, isField: 
     if (stringIndex < 0) {
         throw IllegalArgumentException("Could not find usage of string: '$fieldName'")
     }
-    val stringRegister = getInstruction<OneRegisterInstruction>(stringIndex).registerA
 
-    // Find use of the string with a StringBuilder.
-    val stringUsageIndex = indexOfFirstInstruction(stringIndex) {
-        val reference = getReference<MethodReference>()
-        reference?.definingClass == "Ljava/lang/StringBuilder;" &&
-                registersUsed.getOrNull(1) == stringRegister
-    }
-    if (stringUsageIndex < 0) {
-        throw IllegalArgumentException("Could not find StringBuilder usage in: $this")
-    }
+    // R8 can pass the name to an outlined method instead of a StringBuilder.
+    val nameCall = findRegisterUse(stringIndex, filter = methodCall(definingClass = STRING_BUILDER_CLASS))
 
-    // Find the next usage of StringBuilder, which should be the desired field.
-    val fieldUsageIndex = indexOfFirstInstruction(stringUsageIndex + 1) {
-        val reference = getReference<MethodReference>()
-        reference?.definingClass == "Ljava/lang/StringBuilder;" && reference.name == "append"
-    }
-    if (fieldUsageIndex < 0) {
-        // Should never happen.
-        throw IllegalArgumentException("Could not find StringBuilder append usage in: $this")
-    }
-    val fieldUsageInstruction = getInstruction(fieldUsageIndex)
-    var fieldUsageRegister = fieldUsageInstruction.registersUsed.getOrElse(1) { fieldUsageInstruction.registersUsed[0] }
-
-    // Look backwards up the method to find the instruction that sets the register.
-    var fieldSetIndex = indexOfFirstInstructionReversedOrThrow(fieldUsageIndex - 1) {
-        fieldUsageRegister == writeRegister
+    // The next append is of the value. Long methods can append it to another StringBuilder than the name.
+    val valueIndex = indexOfFirstInstruction(
+        nameCall.index + 1, methodCall(definingClass = STRING_BUILDER_CLASS, name = "append")
+    )
+    if (valueIndex < 0) {
+        throw IllegalArgumentException("Could not find StringBuilder append after: '$fieldName' in: $this")
     }
 
-    // Some 'toString()' methods, despite using a StringBuilder, Convert the value via
+    val valueFilter = if (isField) fieldAccess() else methodCall()
+    val stringCallFilter = methodCall(returnType = "Ljava/lang/String;")
+    var usageIndex = valueIndex
+    var usageRegister = getInstruction(valueIndex).registersUsed[1]
+
+    // Some 'toString()' methods, despite using a StringBuilder, convert the value via
     // 'Object.toString()' or 'String.valueOf(object)' before appending it to the StringBuilder.
-    // In this case, the correct index cannot be found.
-    // Additional validation is done to find the index of the correct field or method.
-    //
     // Check up to 3 method calls.
-    var checksLeft = 3
-    while (checksLeft > 0) {
-        // If the field is a method call, then adjust from MOVE_RESULT to the method call.
-        val fieldSetOpcode = getInstruction(fieldSetIndex).opcode
-        if (fieldSetOpcode == MOVE_RESULT ||
-            fieldSetOpcode == MOVE_RESULT_WIDE ||
-            fieldSetOpcode == MOVE_RESULT_OBJECT
-        ) {
-            fieldSetIndex--
-        }
+    repeat(3) {
+        findRegisterSourceOrNull(usageIndex, usageRegister, valueFilter)?.let { return it.index }
 
-        val fieldSetInstruction = getInstruction(fieldSetIndex)
-
-        // If the instruction is a register MOVE (e.g. move-object/16, move/16),
-        // trace backwards to find where the source register was set.
-        if (fieldSetInstruction is TwoRegisterInstruction &&
-            fieldSetInstruction.opcode in moveOpcodes
-        ) {
-            fieldUsageRegister = fieldSetInstruction.registerB
-            fieldSetIndex = indexOfFirstInstructionReversedOrThrow(fieldSetIndex - 1) {
-                fieldUsageRegister == writeRegister
-            }
-            continue
-        }
-
-        val fieldSetReference = fieldSetInstruction.getReference<Reference>()
-
-        if (isField && fieldSetReference is FieldReference ||
-            !isField && fieldSetReference is MethodReference
-        ) {
-            // Valid index.
-            return fieldSetIndex
-        } else if (fieldSetReference is MethodReference &&
-            // Object.toString(), String.valueOf(object)
-            fieldSetReference.returnType == "Ljava/lang/String;"
-        ) {
-            // FiveRegister or RegisterRange instruction.
-            fieldUsageRegister = fieldSetInstruction.registersUsed[0]
-
-            // Look backwards up the method to find the instruction that sets the register.
-            fieldSetIndex = indexOfFirstInstructionReversedOrThrow(fieldSetIndex - 1) {
-                fieldUsageRegister == writeRegister
-            }
-            checksLeft--
-        } else {
-            throw IllegalArgumentException("Unknown reference or instruction: $fieldSetInstruction")
-        }
+        val stringCall = findRegisterSource(usageIndex, usageRegister, stringCallFilter)
+        usageIndex = stringCall.index
+        usageRegister = stringCall.instruction.registersUsed[0]
     }
 
-    return fieldSetIndex
+    throw IllegalArgumentException("Could not find what sets the value of: '$fieldName' in: $this")
 }
 
 /**
@@ -797,112 +720,17 @@ fun Method.instructionCodeOffsets(): IntArray {
 }
 
 /**
- * Resolves the instruction index a branch instruction at [branchIndex] jumps to.
- */
-private fun Method.branchTargetIndex(branchIndex: Int, codeOffsets: IntArray): Int {
-    val branchInstruction = getInstruction<Instruction>(branchIndex) as? OffsetInstruction
-        ?: throw IllegalArgumentException(
-            "Instruction at index: $branchIndex in method: $this is not a branch instruction."
-        )
-    val targetOffset = codeOffsets[branchIndex] + branchInstruction.codeOffset
-    val targetIndex = codeOffsets.indexOfFirst { it == targetOffset }
-    require(targetIndex >= 0) {
-        "Could not resolve branch target offset: $targetOffset from index: $branchIndex in method: $this"
-    }
-    return targetIndex
-}
-
-/**
- * Walks the control flow graph forward from [startIndex], following both conditional
- * and unconditional branches to their real targets, searching for all instructions
- * that use [register] as a method call argument, until the register is clobbered.
- * A wide literal also uses the register after [register], so a write to either register,
- * including a wide write to the register before it, clobbers the literal.
- *
- * A breadth first search is used so paths are explored in order of how many instructions
- * actually execute before reaching them.
- *
- * @return A list of instruction indices that use the register as a method call argument.
- */
-private fun Method.findAllReachableLiteralEvents(
-    startIndex: Int,
-    register: Int,
-    isWideLiteral: Boolean,
-): List<Int> {
-    val instructionList = this.implementation?.instructions?.toList() ?: return emptyList()
-    val codeOffsets = instructionCodeOffsets()
-    val visited = HashSet<Int>()
-    val usageIndices = mutableListOf<Int>()
-    val queue = ArrayDeque<Int>()
-    queue.add(startIndex)
-
-    while (queue.isNotEmpty()) {
-        val index = queue.removeFirst()
-        if (index < 0 || index >= instructionList.size || !visited.add(index)) {
-            continue
-        }
-        val instruction = instructionList[index]
-
-        val writeRegister = instruction.writeRegister
-        if (writeRegister != null) {
-            val writeRegisterEnd = if (instruction.opcode.setsWideRegister()) writeRegister + 1 else writeRegister
-            val literalRegisterEnd = if (isWideLiteral) register + 1 else register
-            if (writeRegister <= literalRegisterEnd && register <= writeRegisterEnd) {
-                continue
-            }
-        }
-
-        val methodReference = instruction.getReference<MethodReference>()
-        if (methodReference != null &&
-            (instruction as? FiveRegisterInstruction)?.registersUsed?.contains(register) == true
-        ) {
-            usageIndices.add(index)
-        }
-
-        when {
-            instruction.isUnconditionalBranchInstruction -> {
-                queue.add(branchTargetIndex(index, codeOffsets))
-            }
-            instruction.isConditionalBranchInstruction -> {
-                queue.add(index + 1)
-                queue.add(branchTargetIndex(index, codeOffsets))
-            }
-            instruction.isSwitchInstruction -> {
-                queue.add(index + 1)
-                val payloadIndex = branchTargetIndex(index, codeOffsets)
-                val payload = instructionList[payloadIndex] as? SwitchPayload
-                payload?.switchElements?.forEach { element ->
-                    val targetOffset = codeOffsets[index] + element.offset
-                    val targetIndex = codeOffsets.indexOfFirst { it == targetOffset }
-                    if (targetIndex >= 0) queue.add(targetIndex)
-                }
-            }
-            instruction.isReturnInstruction -> {
-                // Dead end: nothing further executes along this path.
-            } else -> {
-                queue.add(index + 1)
-            }
-        }
-    }
-
-    return usageIndices
-}
-
-/**
  * Overrides *all* usage of the literal declared at the provided index. This override
  * includes if the literal was used multiple times in the same method.
  * Each read is overridden once, also if the literal is declared in more than one branch
  * that reaches it, or if the read is already overridden with the same method.
  */
 fun MutableMethod.insertLiteralOverride(literalIndexStart: Int, extensionMethodDescriptor: String) {
-    val useLogging = false
-
     val startInstruction = getInstruction<OneRegisterInstruction>(literalIndexStart)
     require(startInstruction is WideLiteralInstruction) {
         "literal index: $literalIndexStart in method: $this is not a literal instruction: " +
                 "${startInstruction.opcode} $startInstruction"
     }
-    val literalValue = startInstruction.wideLiteral
     val literalFilter = literal(startInstruction.wideLiteral)
 
     val moveResultOpcode = if (extensionMethodDescriptor.endsWith(";")) {
@@ -918,48 +746,13 @@ fun MutableMethod.insertLiteralOverride(literalIndexStart: Int, extensionMethodD
     // Some literals are used multiple times in the same method, and the literals declared
     // in different branches can reach the same read. All the reads are collected before
     // anything is inserted, so each read is overridden once.
-    val moveResultIndices = HashSet<Int>()
-    instructions.withIndex()
+    val moveResultIndices = instructions.withIndex()
         .filter { (_, instruction) -> literalFilter.matches(this, instruction) }
-        .forEach { (literalIndex, instruction) ->
-            val literalInstruction = instruction as OneRegisterInstruction
-
-            val usageIndices = findAllReachableLiteralEvents(
-                literalIndex + 1,
-                literalInstruction.registerA,
-                literalInstruction.opcode.setsWideRegister()
-            )
-            if (usageIndices.isEmpty()) {
-                if (useLogging) {
-                    println("""
-                            Ignoring literal with no reachable usage (clobbered or dead)
-                            literalValue: $literalValue
-                            literalIndex: $literalIndex
-                            method: $this
-                        """
-                    )
-                }
-                return@forEach
-            }
-
-            usageIndices.forEach { usageIndex ->
-                if (getInstruction(usageIndex + 1).opcode != moveResultOpcode) {
-                    // Method return value is not used.
-                    if (useLogging) println(
-                        """
-                            Ignoring literal with ignored return value
-                            literalValue: $literalValue
-                            literalIndex: $literalIndex
-                            literalMethodCall: ${getInstruction<ReferenceInstruction>(usageIndex).reference}
-                            method: $this"
-                        """
-                    )
-                    return@forEach
-                }
-
-                moveResultIndices.add(usageIndex + 1)
-            }
-        }
+        .flatMap { (literalIndex, _) -> findAllRegisterUsesOrNull(literalIndex, filter = methodCall()).orEmpty() }
+        .map { it.index + 1 }
+        // The return value of the call can be unused.
+        .filter { getInstruction(it).opcode == moveResultOpcode }
+        .toSet()
 
     // Inserted from the last read, so the indices of the reads before it stay valid.
     moveResultIndices.sortedDescending().forEach { moveResultIndex ->
@@ -1011,30 +804,16 @@ fun MutableMethod.insertLiteralOverride(literal: Long, override: Boolean) {
  * Constant value override of all MOVE_RESULT instructions that use the literal declared at the provided index.
  */
 fun MutableMethod.insertLiteralOverride(literalIndexStart: Int, override: Boolean) {
-    val startInstruction = getInstruction<OneRegisterInstruction>(literalIndexStart)
-    val literalRegister = startInstruction.registerA
     val overrideValue = if (override) "0x1" else "0x0"
 
-    val usageIndices = findAllReachableLiteralEvents(
-        literalIndexStart + 1,
-        literalRegister,
-        startInstruction.opcode.setsWideRegister()
-    )
-    if (usageIndices.isEmpty()) return
-
-    usageIndices.sortedDescending().forEach { usageIndex ->
-        val index = usageIndex + 1
-        if (index >= instructions.count()) return@forEach
-
-        val instruction = getInstruction(index)
-        if (instruction is OneRegisterInstruction && instruction.opcode == MOVE_RESULT) {
-            val register = instruction.registerA
-            addInstruction(
-                index + 1,
-                "const v$register, $overrideValue"
-            )
+    findAllRegisterUsesOrNull(literalIndexStart, filter = methodCall()).orEmpty()
+        .map { it.index + 1 }
+        .filter { getInstruction(it).opcode == MOVE_RESULT }
+        .sortedDescending()
+        .forEach { index ->
+            val register = getInstruction<OneRegisterInstruction>(index).registerA
+            addInstruction(index + 1, "const v$register, $overrideValue")
         }
-    }
 }
 
 /**
@@ -1237,53 +1016,3 @@ fun MutableMethod.addInstructionsToEnd(indexFromEnd: Int, smaliInstructions: Str
  */
 fun MutableMethod.addInstructionsToEnd(smaliInstructions: String) =
     this.addInstructionsToEnd(1, smaliInstructions)
-
-/**
- * This differs from [isUnconditionalBranchInstruction] in that it does not include unconditional goto.
- *
- * @return If this instruction is a conditional branch (multiple branch paths).
- */
-internal val Instruction.isConditionalBranchInstruction: Boolean
-    get() = this.opcode in conditionalBranchOpcodes
-
-/**
- * @return If this instruction is a GOTO opcode.
- */
-internal val Instruction.isUnconditionalBranchInstruction: Boolean
-    get() = this.opcode in unconditionalBranchOpcodes
-
-/**
- * @return If this instruction is a switch opcode.
- */
-internal val Instruction.isSwitchInstruction: Boolean
-    get() = this.opcode in switchOpcodes
-
-/**
- * @return If this instruction returns or throws.
- */
-internal val Instruction.isReturnInstruction: Boolean
-    get() = this.opcode in returnOpcodes
-
-private val conditionalBranchOpcodes: EnumSet<Opcode> = EnumSet.of(
-    IF_EQ, IF_NE, IF_LT, IF_GE, IF_GT, IF_LE,
-    IF_EQZ, IF_NEZ, IF_LTZ, IF_GEZ, IF_GTZ, IF_LEZ
-)
-
-private val unconditionalBranchOpcodes: EnumSet<Opcode> = EnumSet.of(
-    GOTO, GOTO_16, GOTO_32
-)
-
-private val switchOpcodes: EnumSet<Opcode> = EnumSet.of(
-    PACKED_SWITCH, SPARSE_SWITCH
-)
-
-private val returnOpcodes: EnumSet<Opcode> = EnumSet.of(
-    RETURN_VOID, RETURN, RETURN_WIDE, RETURN_OBJECT, RETURN_VOID_NO_BARRIER,
-    THROW
-)
-
-private val moveOpcodes: EnumSet<Opcode> = EnumSet.of(
-    Opcode.MOVE, Opcode.MOVE_FROM16, Opcode.MOVE_16,
-    Opcode.MOVE_WIDE, Opcode.MOVE_WIDE_FROM16, Opcode.MOVE_WIDE_16,
-    Opcode.MOVE_OBJECT, Opcode.MOVE_OBJECT_FROM16, Opcode.MOVE_OBJECT_16
-)
