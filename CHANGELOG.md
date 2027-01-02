@@ -1,3 +1,25 @@
+# [2.5.0](https://github.com/MorpheApp/morphe-patches-library/compare/v2.4.1...v2.5.0) (2027-01-02)
+
+
+### Bug Fixes
+
+* **Crash log patch:** Use package name `app.morphe.android.gms` of Morphe MicroG 8.0 ([7bc0c8b](https://github.com/MorpheApp/morphe-patches-library/commit/7bc0c8b5235503501fa9d33b6e149c324cf611c8))
+* **deps:** Bump io.github.morpheapp:morphe-patcher from 2.9.0 to 2.9.2 ([#99](https://github.com/MorpheApp/morphe-patches-library/issues/99)) ([3929ce0](https://github.com/MorpheApp/morphe-patches-library/commit/3929ce0d34e094bbe2eece3eeb077a20f1dd3845))
+* **Settings:** Replace includeWithImportExport with an ImportExport enum ([c155b99](https://github.com/MorpheApp/morphe-patches-library/commit/c155b99ce257652a6bfdb2b0cc6842dfb6ee13ec))
+* **Settings:** Report the parent settings of combined and enum availabilities ([ffaaece](https://github.com/MorpheApp/morphe-patches-library/commit/ffaaece421025ef995374f397823dd492a32f8f2))
+
+
+### Features
+
+* Add utilities to find the activity of a context and to set the alpha of a color ([dcedd13](https://github.com/MorpheApp/morphe-patches-library/commit/dcedd137bdd0fea1b34150a0fccd86ef183ed3b5))
+* **Crash log patch:** Save crash logs for native crashes ([b6915b4](https://github.com/MorpheApp/morphe-patches-library/commit/b6915b47be2982d5e87b1a316b0ef61f8eb25575))
+* **Settings:** Add parentsAny for availabilities and parentNot for any setting ([26bbed7](https://github.com/MorpheApp/morphe-patches-library/commit/26bbed745e038f92c608bc23cb216d78cd745408))
+
+
+### Performance Improvements
+
+* Copy the resource files of a patch on all cores ([dee5de3](https://github.com/MorpheApp/morphe-patches-library/commit/dee5de3f639188610c3adbe2441c6e5f13ef7cd1))
+
 # [2.5.0-dev.8](https://github.com/MorpheApp/morphe-patches-library/compare/v2.5.0-dev.7...v2.5.0-dev.8) (2027-01-02)
 
 
